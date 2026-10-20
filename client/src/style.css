@@ -1,0 +1,7 @@
+body { font-family: system-ui, sans-serif; margin: 2rem; color: #222; }
+main { max-width: 36rem; margin: auto; }
+label { display: block; margin-bottom: .5rem; }
+input { padding: .6rem; width: 70%; }
+button { padding: .6rem 1rem; margin-left: .5rem; }
+li { margin-bottom: .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+[role="alert"] { color: #a00; }
