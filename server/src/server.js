@@ -1,0 +1,43 @@
+const path = require('node:path');
+const express = require('express');
+const mongoose = require('mongoose');
+const { connectDB } = require('./lib/db');
+const { initializeStore } = require('../notesStore');
+const noteRoutes = require('./routes/note.routes');
+
+const app = express();
+app.use(express.json());
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+app.use('/notes', noteRoutes);
+
+app.use((error, req, res, next) => {
+  if (error.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Request body must be valid JSON.' });
+  }
+  console.error('Notes API error:', error);
+  res.status(500).json({ error: 'Unable to process notes. Please try again.' });
+});
+
+async function startServer() {
+  try {
+    process.loadEnvFile(path.join(__dirname, '..', '.env'));
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw new Error('Unable to read server/.env. Check its permissions and format.');
+  }
+  await connectDB();
+  await initializeStore();
+  const server = app.listen(process.env.PORT || 3000, () => {
+    console.log(`Server running at http://localhost:${server.address().port}`);
+  });
+  server.on('error', async (error) => {
+    console.error(`HTTP server failed to start (${error.code || 'unknown error'}). Check PORT and whether another server is running.`);
+    await mongoose.disconnect();
+    process.exitCode = 1;
+  });
+}
+
+startServer().catch(async (error) => {
+  console.error(error.message);
+  await mongoose.disconnect();
+  process.exitCode = 1;
+});
