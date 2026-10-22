@@ -2,7 +2,6 @@ const path = require('node:path');
 const express = require('express');
 const mongoose = require('mongoose');
 const { connectDB } = require('./lib/db');
-const { initializeStore } = require('../notesStore');
 const noteRoutes = require('./routes/note.routes');
 
 const app = express();
@@ -25,7 +24,6 @@ async function startServer() {
     if (error.code !== 'ENOENT') throw new Error('Unable to read server/.env. Check its permissions and format.');
   }
   await connectDB();
-  await initializeStore();
   const server = app.listen(process.env.PORT || 3000, () => {
     console.log(`Server running at http://localhost:${server.address().port}`);
   });

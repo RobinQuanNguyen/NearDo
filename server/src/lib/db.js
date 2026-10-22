@@ -15,7 +15,7 @@ async function connectDB() {
     if (process.env.MONGODB_PASSWORD) options.pass = process.env.MONGODB_PASSWORD;
     await mongoose.connect(uri, options);
     await mongoose.connection.db.command({ ping: 1 });
-    console.log('MongoDB connected (ping successful). Notes still use the JSON file.');
+    console.log('MongoDB connected.');
   } catch {
     await mongoose.disconnect().catch(() => {});
     // Driver messages can contain credentials or hostnames; keep this safe.

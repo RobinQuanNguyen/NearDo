@@ -53,6 +53,7 @@ function App() {
   return (
     <main>
       <h1>NearDo Notes</h1>
+      <p>Demo user: {userId}. This is not authentication.</p>
       <form onSubmit={saveNote}>
         <label htmlFor="note">Your note</label>
         <input id="note" value={text} onChange={event => setText(event.target.value)}
