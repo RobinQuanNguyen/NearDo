@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-export default function LocationStatus() {
+export default function LocationStatus({ onUseAsTarget, disabled = false }) {
   const [position, setPosition] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -11,7 +11,7 @@ export default function LocationStatus() {
     return () => { active.current = false; };
   }, []);
 
-  function getLocation() {
+  function getLocation(useAsTarget = false) {
     setError('');
     setPosition(null);
     if (!window.isSecureContext) {
@@ -40,6 +40,7 @@ export default function LocationStatus() {
             accuracy: coords.accuracy,
           });
           setLoading(false);
+          if (useAsTarget && onUseAsTarget) onUseAsTarget(coords);
         },
         (failure) => {
           const messages = {
@@ -61,9 +62,13 @@ export default function LocationStatus() {
       <h2 id="location-heading">Current location</h2>
       <p>Requires HTTPS or localhost and your permission. This reads your location
         once per click.</p>
-      <button type="button" onClick={getLocation} disabled={loading}>
+      <button type="button" onClick={() => getLocation()} disabled={loading || disabled}>
         Get my current location
       </button>
+      {onUseAsTarget && <button type="button" onClick={() => getLocation(true)} disabled={loading || disabled}>
+        Use current location as target
+      </button>}
+      {onUseAsTarget && <p>Using your location as a target fills the form. It is saved only when you press Save.</p>}
       <div role="status" aria-live="polite">
         {loading && <p>Getting your location…</p>}
         {position && (

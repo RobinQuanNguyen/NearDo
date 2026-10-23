@@ -6,11 +6,27 @@ function validString(value) {
 }
 
 async function create(req, res) {
-  const { userId, text } = req.body || {};
+  const { userId, text, locations = [] } = req.body || {};
   if (!validString(userId) || !validString(text)) {
     return res.status(400).json({ error: 'userId and text must be non-empty strings.' });
   }
-  const note = await Note.create({ userId: userId.trim(), text: text.trim() });
+  if (!Array.isArray(locations) || locations.length > 1) {
+    return res.status(400).json({ error: 'locations must be an array with at most one target location.' });
+  }
+  const targets = [];
+  for (const location of locations) {
+    if (!location || typeof location !== 'object' || Array.isArray(location)) {
+      return res.status(400).json({ error: 'Each location must be an object.' });
+    }
+    const { label = '', latitude, longitude, radiusMeters } = location;
+    if (typeof label !== 'string' || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+        !Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
+        !Number.isFinite(radiusMeters) || radiusMeters <= 0) {
+      return res.status(400).json({ error: 'Location needs a text label, latitude from -90 to 90, longitude from -180 to 180, and a positive radius in meters.' });
+    }
+    targets.push({ label: label.trim(), latitude, longitude, radiusMeters });
+  }
+  const note = await Note.create({ userId: userId.trim(), text: text.trim(), locations: targets });
   res.status(201).json(note);
 }
 
