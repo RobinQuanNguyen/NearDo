@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import LocationStatus from './components/LocationStatus';
 import './style.css';
 
 const userId = 'user001'; // Development only; this is not authentication.
@@ -63,6 +64,7 @@ function App() {
       <p role="status">{loading ? 'Loading notes…' : saving ? 'Saving…' : message}</p>
       {error && <p role="alert">{error}</p>}
       <ul>{notes.map(note => <li key={note.id}>{note.text}</li>)}</ul>
+      <LocationStatus />
     </main>
   );
 }

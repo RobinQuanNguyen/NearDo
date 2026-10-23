@@ -1,0 +1,80 @@
+import React, { useEffect, useRef, useState } from 'react';
+
+export default function LocationStatus() {
+  const [position, setPosition] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const active = useRef(true);
+
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
+
+  function getLocation() {
+    setError('');
+    setPosition(null);
+    if (!window.isSecureContext) {
+      setError('Location requires HTTPS or localhost. Open the app on a secure address.');
+      return;
+    }
+    if (!navigator.geolocation) {
+      setError('This browser does not support location access.');
+      return;
+    }
+
+    setLoading(true);
+    function showError(message) {
+      if (!active.current) return;
+      setLoading(false);
+      setError(message);
+    }
+
+    try {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          if (!active.current) return;
+          setPosition({
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+            accuracy: coords.accuracy,
+          });
+          setLoading(false);
+        },
+        (failure) => {
+          const messages = {
+            1: 'Location permission was denied. Allow location in your browser site settings, then try again.',
+            2: 'Your location is unavailable. Check device location settings and try again.',
+            3: 'Getting your location timed out. Please try again.',
+          };
+          showError(messages[failure.code] || 'Unable to get your location. Please try again.');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+      );
+    } catch {
+      showError('Location access could not start. Check browser permissions and try again.');
+    }
+  }
+
+  return (
+    <section aria-labelledby="location-heading">
+      <h2 id="location-heading">Current location</h2>
+      <p>Requires HTTPS or localhost and your permission. This reads your location
+        once per click.</p>
+      <button type="button" onClick={getLocation} disabled={loading}>
+        Get my current location
+      </button>
+      <div role="status" aria-live="polite">
+        {loading && <p>Getting your location…</p>}
+        {position && (
+          <dl>
+            <dt>Latitude</dt><dd>{position.latitude.toFixed(6)}°</dd>
+            <dt>Longitude</dt><dd>{position.longitude.toFixed(6)}°</dd>
+            <dt>Reported accuracy</dt><dd>{Math.round(position.accuracy)} meters</dd>
+          </dl>
+        )}
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}
