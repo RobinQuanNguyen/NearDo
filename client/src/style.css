@@ -10,3 +10,7 @@ li { margin-bottom: .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 fieldset { margin: 1rem 0; }
 fieldset input { box-sizing: border-box; width: 100%; margin-bottom: .75rem; }
 section button { margin: .25rem .5rem .25rem 0; }
+.location-map { height: 320px; width: 100%; margin: .75rem 0; }
+.location-map .leaflet-control-attribution { font-size: 11px; }
+fieldset { min-width: 0; }
+summary { cursor: pointer; margin: .75rem 0; }
