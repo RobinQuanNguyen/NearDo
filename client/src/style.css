@@ -14,3 +14,5 @@ section button { margin: .25rem .5rem .25rem 0; }
 .location-map .leaflet-control-attribution { font-size: 11px; }
 fieldset { min-width: 0; }
 summary { cursor: pointer; margin: .75rem 0; }
+.location-results { list-style: none; padding: 0; }
+.location-results button { width: 100%; margin: 0; text-align: left; overflow-wrap: anywhere; }
