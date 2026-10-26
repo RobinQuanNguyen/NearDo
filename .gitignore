@@ -6,3 +6,4 @@ server/data/
 client/dist/
 /docs/
 README.md
+*.test.js
