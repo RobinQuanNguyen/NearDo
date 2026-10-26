@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import LocationStatus from './components/LocationStatus';
 import LocationPicker from './components/LocationPicker';
+import LocationMonitoring from './components/LocationMonitoring';
 import './style.css';
 
 const userId = 'user001'; // Development only; this is not authentication.
@@ -127,6 +128,7 @@ function App() {
         </p>)}
       </li>)}</ul>
       <LocationStatus disabled={saving} />
+      <LocationMonitoring notes={notes} />
     </main>
   );
 }
