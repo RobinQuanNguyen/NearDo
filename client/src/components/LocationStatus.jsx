@@ -1,4 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
+import { LocateFixed } from 'lucide-react';
 
 export default function LocationStatus({ onUseAsTarget, disabled = false, targetOnly = false }) {
   const headingId = useId();
@@ -29,6 +31,7 @@ export default function LocationStatus({ onUseAsTarget, disabled = false, target
       if (!active.current) return;
       setLoading(false);
       setError(message);
+      toast.error(message, { id: 'gps-position' });
     }
 
     try {
@@ -63,10 +66,12 @@ export default function LocationStatus({ onUseAsTarget, disabled = false, target
       <h2 id={headingId}>{targetOnly ? 'Select with GPS' : 'Current location'}</h2>
       <p>Requires HTTPS or localhost and your permission. This reads your location
         once per click.</p>
-      {!targetOnly && <button type="button" onClick={() => getLocation()} disabled={loading || disabled}>
+      {!targetOnly && <button className="btn btn-outline" type="button" onClick={() => getLocation()} disabled={loading || disabled}>
+        <LocateFixed size={18} />
         Get my current location
       </button>}
-      {onUseAsTarget && <button type="button" onClick={() => getLocation(true)} disabled={loading || disabled}>
+      {onUseAsTarget && <button className="btn btn-outline w-full" type="button" onClick={() => getLocation(true)} disabled={loading || disabled}>
+        {loading ? <span className="loading loading-spinner loading-xs" /> : <LocateFixed size={18} />}
         Use my current location
       </button>}
       {onUseAsTarget && <p>Using your location as a target fills the form. It is saved only when you press Save.</p>}

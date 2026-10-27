@@ -1,136 +1,65 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import LocationStatus from './components/LocationStatus';
-import LocationPicker from './components/LocationPicker';
+import NoteForm from './components/NoteForm';
 import LocationMonitoring from './components/LocationMonitoring';
 import './style.css';
+import toast, { Toaster } from 'react-hot-toast';
+import { MapPin, NotebookPen, Radio, Navigation } from 'lucide-react';
 
 const userId = 'user001'; // Development only; this is not authentication.
 
 async function requestNotes(options) {
   const response = await fetch(`/notes?userId=${userId}`, options);
-  const body = await response.json();
+  let body;
+  try { body = await response.json(); } catch { throw new Error('Unable to reach the notes API. Check the backend and try again.'); }
   if (!response.ok) throw new Error(body.error || 'Request failed.');
   return body;
 }
 
 function App() {
-  const [text, setText] = useState('');
   const [notes, setNotes] = useState([]);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [includeLocation, setIncludeLocation] = useState(false);
-  const [label, setLabel] = useState('');
-  const [latitude, setLatitude] = useState('');
-  const [longitude, setLongitude] = useState('');
-  const [radius, setRadius] = useState('150');
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    requestNotes().then(setNotes)
-      .catch(error => setError(error.message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  async function saveNote(event) {
-    event.preventDefault();
-    setError('');
-    setMessage('');
-    if (!text.trim()) {
-      setError('Please enter a note.');
-      return;
-    }
-    const locations = [];
-    if (includeLocation) {
-      const lat = Number(latitude);
-      const lon = Number(longitude);
-      const meters = Number(radius);
-      if (!latitude.trim() || !longitude.trim() || !radius.trim() ||
-          !Number.isFinite(lat) || lat < -90 || lat > 90 ||
-          !Number.isFinite(lon) || lon < -180 || lon > 180 ||
-          !Number.isFinite(meters) || meters <= 0) {
-        setError('Choose a target on the map or with GPS, and enter a positive radius. Manual coordinates must be within valid ranges.');
-        return;
-      }
-      locations.push({ label: label.trim() || 'Pinned location', latitude: lat, longitude: lon, radiusMeters: meters });
-    }
-    setSaving(true);
+  async function refreshNotes() {
     try {
-      await requestNotes({
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, text, locations }),
-      });
-      setText('');
-      setIncludeLocation(false);
-      setLabel('');
-      setLatitude('');
-      setLongitude('');
-      setRadius('150');
-      setMessage('Note saved.');
       setNotes(await requestNotes());
+      setError('');
     } catch (error) {
-      setError(error.message);
-    } finally {
-      setSaving(false);
+      setError('Could not load notes. Check the backend connection and refresh the page.');
+      toast.error('Could not load notes. Check the backend connection.', { id: 'notes-load' });
+      throw error;
     }
   }
 
-  return (
-    <main>
-      <h1>NearDo Notes</h1>
-      <p>Demo user: {userId}. This is not authentication.</p>
-      <form onSubmit={saveNote}>
-        <label htmlFor="note">Your note</label>
-        <input id="note" value={text} onChange={event => setText(event.target.value)}
-          disabled={saving} />
-        <label className="location-toggle">
-          <input type="checkbox" checked={includeLocation} disabled={saving}
-            onChange={event => {
-              setIncludeLocation(event.target.checked);
-              if (!event.target.checked) { setLatitude(''); setLongitude(''); setLabel(''); }
-            }} />
-          Attach a location
-        </label>
-        {includeLocation && <fieldset disabled={saving}>
-          <legend>Target location</legend>
-          <LocationPicker latitude={latitude} longitude={longitude} label={label} disabled={saving}
-            onSelect={target => {
-              setLatitude(String(target.latitude));
-              setLongitude(String(target.longitude));
-              setLabel(target.label);
-            }} />
-          <label htmlFor="radius">Reminder radius (meters)</label>
-          <input id="radius" type="number" step="any" required
-            value={radius} onChange={event => setRadius(event.target.value)} />
-          <details>
-          <summary>Developer fallback: manual coordinates</summary>
-          <label htmlFor="target-label">Place label (optional)</label>
-          <input id="target-label" value={label} onChange={event => setLabel(event.target.value)} />
-          <label htmlFor="latitude">Latitude</label>
-          <input id="latitude" type="number" step="any" min="-90" max="90"
-            value={latitude} onChange={event => setLatitude(event.target.value)} />
-          <label htmlFor="longitude">Longitude</label>
-          <input id="longitude" type="number" step="any" min="-180" max="180"
-            value={longitude} onChange={event => setLongitude(event.target.value)} />
-          </details>
-        </fieldset>}
-        <button type="submit" disabled={saving || loading}>Save</button>
-      </form>
-      <p role="status">{loading ? 'Loading notes…' : saving ? 'Saving…' : message}</p>
-      {error && <p role="alert">{error}</p>}
-      <ul>{notes.map(note => <li key={note.id}>
-        {note.text}
-        {note.locations?.map((location, index) => <p key={index}>
-          {location.label || 'Target location'}: {location.latitude}, {location.longitude}
-          {' — '}radius {location.radiusMeters} meters
-        </p>)}
-      </li>)}</ul>
-      <LocationStatus disabled={saving} />
-      <LocationMonitoring notes={notes} />
-    </main>
-  );
+  useEffect(() => {
+    refreshNotes().catch(() => {}).finally(() => setLoading(false));
+  }, []);
+
+  return <main className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
+    <Toaster position="top-right" toastOptions={{ duration: 4500, style: { borderRadius: '14px', maxWidth: '360px' } }} />
+    <nav className="navbar mb-8 flex-wrap gap-2 border-b border-base-300 px-0" aria-label="Main navigation">
+      <a href="#" className="flex items-center gap-2 text-xl font-bold"><span className="rounded-xl bg-primary p-2 text-primary-content"><MapPin size={22} aria-hidden="true" /></span>NearDo</a>
+      <div className="ml-auto flex gap-1"><a className="btn btn-ghost btn-sm" href="#notes-heading"><NotebookPen size={16} />Notes</a><a className="btn btn-ghost btn-sm" href="#monitoring-heading"><Radio size={16} />Monitoring</a></div>
+    </nav>
+    <header className="page-header">
+      <p className="eyebrow">A little reminder, in the right place</p>
+      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Less to remember.<br /><span className="text-primary">More to get done.</span></h1>
+      <p className="muted">Demo user: {userId}. This is not authentication.</p>
+    </header>
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="compose-column">
+        <NoteForm userId={userId} loading={loading} onRefresh={refreshNotes}
+          onCreate={body => requestNotes({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })} />
+        <details className="card bg-base-100 shadow-sm panel location-details">
+          <summary><Navigation size={18} className="mr-2 inline" />Check my current location</summary>
+          <LocationStatus />
+        </details>
+      </div>
+      <LocationMonitoring notes={notes} loading={loading} loadError={error} />
+    </div>
+  </main>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);

@@ -7,6 +7,8 @@ import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
 import 'leaflet/dist/leaflet.css';
 import LocationStatus from './LocationStatus';
 import { searchLocations } from '../lib/locationSearch';
+import toast from 'react-hot-toast';
+import { Search, MapPin } from 'lucide-react';
 
 const pinIcon = new Icon({
   iconUrl: markerUrl, iconRetinaUrl: markerRetinaUrl, shadowUrl,
@@ -59,6 +61,7 @@ export default function LocationPicker({ latitude, longitude, label, onSelect, d
         if (!current || error.name === 'AbortError') return;
         setSearchStatus('');
         setSearchError(error.message);
+        toast.error(error.message, { id: 'location-search' });
       }
     }, 400);
     return () => { current = false; clearTimeout(timer); controller.abort(); };
@@ -78,8 +81,8 @@ export default function LocationPicker({ latitude, longitude, label, onSelect, d
 
   return (
     <div>
-      <label htmlFor="location-search">Search a place or address</label>
-      <input id="location-search" type="search" autoComplete="off" value={query}
+      <label htmlFor="location-search"><Search size={16} className="inline mr-2" />Search a place or address</label>
+      <input className="input input-bordered w-full" id="location-search" type="search" autoComplete="off" value={query}
         disabled={disabled} placeholder="Enter at least 3 characters"
         onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }}
         onChange={event => { setQuery(event.target.value); setResults([]); }} />
@@ -87,9 +90,9 @@ export default function LocationPicker({ latitude, longitude, label, onSelect, d
       {searchError && <p role="alert">{searchError}</p>}
       {results.length > 0 && <ul className="location-results" aria-label="Address suggestions">
         {results.map((place, index) => <li key={`${place.latitude}-${place.longitude}-${index}`}>
-          <button type="button" disabled={disabled} onClick={() => selectTarget({
+          <button className="btn btn-ghost h-auto justify-start text-left font-normal py-3" type="button" disabled={disabled} onClick={() => selectTarget({
             label: place.name, latitude: place.latitude, longitude: place.longitude,
-          })}>{place.name}</button>
+          })}><MapPin size={16} className="shrink-0" />{place.name}</button>
         </li>)}
       </ul>}
       <small>Address search by <a href="https://www.geoapify.com/">Geoapify</a>.</small>
