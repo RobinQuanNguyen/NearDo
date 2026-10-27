@@ -38,7 +38,7 @@ function App() {
   }, []);
 
   return <main className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
-    <Toaster position="top-right" toastOptions={{ duration: 4500, style: { borderRadius: '14px', maxWidth: '360px' } }} />
+    <Toaster position="top-center" toastOptions={{ duration: 4500, style: { borderRadius: '14px', maxWidth: '360px' } }} />
     <nav className="navbar mb-8 flex-wrap gap-2 border-b border-base-300 px-0" aria-label="Main navigation">
       <a href="#" className="flex items-center gap-2 text-xl font-bold"><span className="rounded-xl bg-primary p-2 text-primary-content"><MapPin size={22} aria-hidden="true" /></span>NearDo</a>
       <div className="ml-auto flex gap-1"><a className="btn btn-ghost btn-sm" href="#notes-heading"><NotebookPen size={16} />Notes</a><a className="btn btn-ghost btn-sm" href="#monitoring-heading"><Radio size={16} />Monitoring</a></div>

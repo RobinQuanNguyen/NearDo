@@ -4,6 +4,7 @@ import { LocateFixed } from 'lucide-react';
 
 export default function LocationStatus({ onUseAsTarget, disabled = false, targetOnly = false }) {
   const headingId = useId();
+  const toastId = `gps-position-${headingId}`;
   const [position, setPosition] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -11,27 +12,30 @@ export default function LocationStatus({ onUseAsTarget, disabled = false, target
 
   useEffect(() => {
     active.current = true;
-    return () => { active.current = false; };
-  }, []);
+    return () => { active.current = false; toast.dismiss(toastId); };
+  }, [toastId]);
 
   function getLocation(useAsTarget = false) {
     setError('');
     setPosition(null);
     if (!window.isSecureContext) {
       setError('Location requires HTTPS or localhost. Open the app on a secure address.');
+      toast.error('Location requires HTTPS or localhost.', { id: toastId });
       return;
     }
     if (!navigator.geolocation) {
       setError('This browser does not support location access.');
+      toast.error('This browser does not support location access.', { id: toastId });
       return;
     }
 
     setLoading(true);
+    toast.loading('Finding your current position…', { id: toastId });
     function showError(message) {
       if (!active.current) return;
       setLoading(false);
       setError(message);
-      toast.error(message, { id: 'gps-position' });
+      toast.error(message, { id: toastId });
     }
 
     try {
@@ -45,6 +49,7 @@ export default function LocationStatus({ onUseAsTarget, disabled = false, target
           });
           setLoading(false);
           if (useAsTarget && onUseAsTarget) onUseAsTarget(coords);
+          toast.success(useAsTarget ? 'Current position selected as your reminder location.' : 'Current position found.', { id: toastId });
         },
         (failure) => {
           const messages = {

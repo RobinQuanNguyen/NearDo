@@ -11,6 +11,22 @@ export default function LocationMonitoring({ notes, loading, loadError }) {
   const nextId = useRef(0);
   const [reminders, setReminders] = useState([]);
   const lastError = useRef('');
+  const announcedMonitoring = useRef(false);
+  useEffect(() => {
+    if (monitoring) toast('Starting live monitoring — waiting for your location…', { id: 'gps-monitoring' });
+  }, [monitoring]);
+
+  useEffect(() => {
+    if (!monitoring) {
+      announcedMonitoring.current = false;
+      return;
+    }
+    if (position && !announcedMonitoring.current) {
+      announcedMonitoring.current = true;
+      toast.success('Live monitoring is on.', { id: 'gps-monitoring' });
+    }
+  }, [monitoring, position]);
+
   useEffect(() => {
     if (error && error !== lastError.current) toast.error(error, { id: 'gps-monitoring' });
     lastError.current = error;
@@ -33,7 +49,7 @@ export default function LocationMonitoring({ notes, loading, loadError }) {
     <p>Monitoring works while this page is active; it is not guaranteed when the browser is closed or suspended.
       Live coordinates stay in this page and are not saved.</p>
     <div className="button-row"><button className="btn btn-primary" type="button" disabled={monitoring} onClick={() => { setReminders([]); start(); }}><Play size={16} />Start monitoring</button>
-    <button className="btn btn-outline" type="button" disabled={!monitoring} onClick={stop}><Square size={16} />Stop monitoring</button></div>
+    <button className="btn btn-outline" type="button" disabled={!monitoring} onClick={() => { stop(); toast('Live monitoring is off.', { id: 'gps-monitoring' }); }}><Square size={16} />Stop monitoring</button></div>
     <p className={`monitor-state ${monitoring ? 'active' : ''}`} role="status">{monitoring ? (position ? 'Monitoring active.' : 'Monitoring started — waiting for location…') : 'Monitoring stopped.'}</p>
     {position && <p>Last reading: {position.latitude.toFixed(6)}, {position.longitude.toFixed(6)}.
       Reported accuracy: {Math.round(position.accuracy)} meters. Distances are approximate.</p>}
