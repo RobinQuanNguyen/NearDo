@@ -1,7 +1,52 @@
-body { font-family: system-ui, sans-serif; margin: 2rem; color: #222; }
-main { max-width: 36rem; margin: auto; }
-label { display: block; margin-bottom: .5rem; }
-input { padding: .6rem; width: 70%; }
-button { padding: .6rem 1rem; margin-left: .5rem; }
-li { margin-bottom: .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-[role="alert"] { color: #a00; }
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: emerald --default;
+  logs: false;
+}
+
+@layer base {
+  body { @apply m-0 bg-base-200 text-base-content antialiased; }
+  h2 { @apply mb-3 text-lg font-bold tracking-tight; }
+  p { @apply my-2 leading-relaxed; overflow-wrap: anywhere; }
+  label { @apply mb-2 mt-4 block text-sm font-semibold; }
+  fieldset { @apply my-4 min-w-0 rounded-xl border border-base-300 p-3 sm:p-4; }
+  legend { @apply px-2 text-sm font-semibold; }
+  summary { @apply cursor-pointer py-2 text-sm font-semibold; }
+  dd { @apply mb-3 break-words font-medium; }
+  dt { @apply text-sm opacity-60; }
+  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+  [role="status"]:empty { display: none; }
+  [role="alert"] { @apply rounded-lg bg-error/10 p-3 text-sm text-error; }
+}
+@layer components {
+  .page-header { @apply mb-8; }
+  .eyebrow { @apply mb-3 text-xs font-bold uppercase tracking-widest text-primary; }
+  .muted { @apply text-sm text-base-content/65; }
+  .compose-column, .notes-column { @apply grid min-w-0 gap-6; }
+  .panel { @apply rounded-2xl border border-base-300 p-5 sm:p-6; }
+  .location-toggle { @apply my-5 flex items-center gap-3 rounded-xl bg-base-200 p-3; }
+  .button-row { @apply my-4 flex flex-wrap gap-2; }
+  .monitor-state { @apply rounded-lg bg-base-200 px-3 py-2 text-sm font-semibold; }
+  .monitor-state.active { @apply bg-success/15 text-success; }
+  .section-heading { @apply mb-4 flex items-center justify-between gap-3; }
+  .section-heading h2 { @apply m-0; }
+  .note-list { @apply m-0 grid list-none gap-4 p-0; }
+  .note-card { @apply min-w-0 overflow-hidden rounded-2xl border border-base-300; }
+  .note-card > div { @apply p-5; }
+  .note-title { @apply mb-3 whitespace-pre-wrap text-base font-semibold; overflow-wrap: anywhere; }
+  .note-target { @apply mt-3 border-t border-base-200 pt-3 text-sm; overflow-wrap: anywhere; }
+  .note-target p { @apply my-2 text-xs; }
+  .badge.near { @apply border-success/20 bg-success/15 text-success; }
+  .reminder-banner { @apply rounded-2xl border-2 border-warning bg-warning/10; }
+  .reminder-banner > [role="status"] { @apply mb-3 text-sm text-warning-content; }
+  .empty-state { @apply rounded-2xl border border-dashed border-base-300 p-8 text-center text-sm text-base-content/60; }
+  .location-results { @apply my-2 list-none overflow-hidden rounded-xl border border-base-300 bg-base-100 p-1 shadow-sm; }
+  .location-results button { @apply w-full whitespace-normal; overflow-wrap: anywhere; }
+  .location-map { height: 320px; width: 100%; margin: 12px 0; border-radius: 12px; isolation: isolate; }
+  .location-map .leaflet-control-attribution { font-size: 11px; }
+  .location-map a { color: #075b9a; }
+  .location-map img { max-width: none; }
+  details[open] > summary { @apply mb-3; }
+}
+@media (max-width: 420px) { .location-map { height: 260px; } .button-row .btn { flex: 1 1 auto; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

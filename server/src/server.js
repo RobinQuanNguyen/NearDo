@@ -24,7 +24,8 @@ async function startServer() {
     if (error.code !== 'ENOENT') throw new Error('Unable to read server/.env. Check its permissions and format.');
   }
   await connectDB();
-  const server = app.listen(process.env.PORT || 3000, () => {
+  const server = app.listen(process.env.PORT || 3000, (error) => {
+    if (error) return; // Express also calls this callback when listening fails.
     console.log(`Server running at http://localhost:${server.address().port}`);
   });
   server.on('error', async (error) => {
