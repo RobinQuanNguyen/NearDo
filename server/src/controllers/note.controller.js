@@ -52,4 +52,33 @@ async function remove(req, res) {
   res.status(204).end();
 }
 
-module.exports = { create, list, remove };
+async function update(req, res) {
+  if (!validString(req.params.id) || !validString(req.query.userId)) {
+    return res.status(400).json({ error: 'id and userId must be non-empty strings.' });
+  }
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body) ||
+      !Object.keys(body).length || Object.keys(body).some(key => !['text', 'completed'].includes(key))) {
+    return res.status(400).json({ error: 'Provide text and/or completed only.' });
+  }
+  const changes = {};
+  if (Object.hasOwn(body, 'text')) {
+    if (!validString(body.text)) return res.status(400).json({ error: 'Note text must not be empty.' });
+    changes.text = body.text.trim();
+  }
+  if (Object.hasOwn(body, 'completed')) {
+    if (typeof body.completed !== 'boolean') return res.status(400).json({ error: 'completed must be true or false.' });
+    changes.completed = body.completed;
+  }
+  const id = req.params.id.trim();
+  if (!mongoose.isObjectIdOrHexString(id)) return res.status(404).json({ error: 'Note not found.' });
+  const note = await Note.findOneAndUpdate(
+    { _id: id, userId: req.query.userId.trim() },
+    { $set: changes },
+    { returnDocument: 'after', runValidators: true },
+  );
+  if (!note) return res.status(404).json({ error: 'Note not found.' });
+  res.json(note);
+}
+
+module.exports = { create, list, remove, update };

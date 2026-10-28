@@ -9,8 +9,9 @@ import { MapPin, NotebookPen, Radio, Navigation } from 'lucide-react';
 
 const userId = 'user001'; // Development only; this is not authentication.
 
-async function requestNotes(options) {
-  const response = await fetch(`/notes?userId=${userId}`, options);
+async function requestNotes(options, id) {
+  const response = await fetch(`/notes${id ? `/${encodeURIComponent(id)}` : ''}?userId=${userId}`, options);
+  if (response.status === 204) return null;
   let body;
   try { body = await response.json(); } catch { throw new Error('Unable to reach the notes API. Check the backend and try again.'); }
   if (!response.ok) throw new Error(body.error || 'Request failed.');
@@ -21,6 +22,16 @@ function App() {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  async function updateNote(id, changes) {
+    const updated = await requestNotes({ method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes) }, id);
+    setNotes(current => current.map(note => note.id === id ? updated : note));
+  }
+
+  async function deleteNote(id) {
+    await requestNotes({ method: 'DELETE' }, id);
+    setNotes(current => current.filter(note => note.id !== id));
+  }
 
   async function refreshNotes() {
     try {
@@ -57,7 +68,7 @@ function App() {
           <LocationStatus />
         </details>
       </div>
-      <LocationMonitoring notes={notes} loading={loading} loadError={error} />
+      <LocationMonitoring notes={notes} loading={loading} loadError={error} onUpdate={updateNote} onDelete={deleteNote} />
     </div>
   </main>;
 }

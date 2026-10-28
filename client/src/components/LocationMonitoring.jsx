@@ -5,7 +5,7 @@ import NoteList from './NoteList';
 import toast from 'react-hot-toast';
 import { Radio, Play, Square, MapPin } from 'lucide-react';
 
-export default function LocationMonitoring({ notes, loading, loadError }) {
+export default function LocationMonitoring({ notes, loading, loadError, onUpdate, onDelete }) {
   const { position, monitoring, error, start, stop } = useGeolocation();
   const previousInside = useRef(new Set());
   const nextId = useRef(0);
@@ -58,6 +58,14 @@ export default function LocationMonitoring({ notes, loading, loadError }) {
       Starting a new monitoring session resets entry detection.</p>
   </section>
     <NoteList notes={notes} position={position} monitoring={monitoring} reminders={reminders}
+      onUpdate={async (id, changes) => {
+        await onUpdate(id, changes);
+        if (changes.completed) setReminders(current => current.filter(item => item.noteId !== id));
+      }}
+      onDelete={async id => {
+        await onDelete(id);
+        setReminders(current => current.filter(item => item.noteId !== id));
+      }}
       loading={loading} error={loadError}
       onDismiss={noteId => setReminders(current => current.filter(item => item.noteId !== noteId))} />
   </div>;
