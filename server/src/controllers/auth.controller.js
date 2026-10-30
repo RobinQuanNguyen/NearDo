@@ -1,5 +1,10 @@
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+const { randomBytes } = require('node:crypto');
+const { setSessionCookie, clearSessionCookie } = require('../lib/token');
+
+// Unknown accounts still perform a password comparison.
+let dummyHash;
 
 async function signup(req, res) {
   const body = req.body;
@@ -29,4 +34,28 @@ async function signup(req, res) {
   }
 }
 
-module.exports = { signup };
+async function login(req, res) {
+  res.set('Cache-Control', 'no-store');
+  const { email, password } = req.body || {};
+  const invalid = () => res.status(401).json({ error: 'Invalid email or password.' });
+  if (typeof email !== 'string' || !email.trim() || email.trim().length > 254 ||
+      typeof password !== 'string' || !password || bcrypt.truncates(password)) return invalid();
+  try {
+    const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+passwordHash');
+    if (!dummyHash && !user) dummyHash = bcrypt.hash(randomBytes(32).toString('hex'), 12);
+    const matches = await bcrypt.compare(password, user ? user.passwordHash : await dummyHash);
+    if (!user || !matches) return invalid();
+    setSessionCookie(res, user.id);
+    return res.json({ user: { id: user.id, name: user.name, email: user.email } });
+  } catch {
+    return res.status(500).json({ error: 'Unable to log in. Please try again.' });
+  }
+}
+
+function logout(req, res) {
+  res.set('Cache-Control', 'no-store');
+  clearSessionCookie(res);
+  return res.status(204).end();
+}
+
+module.exports = { signup, login, logout };

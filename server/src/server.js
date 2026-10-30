@@ -5,6 +5,7 @@ const { connectDB } = require('./lib/db');
 const noteRoutes = require('./routes/note.routes');
 const authRoutes = require('./routes/auth.routes');
 const User = require('./models/User');
+const { getJwtSecret } = require('./lib/token');
 
 const app = express();
 app.use(express.json());
@@ -26,6 +27,7 @@ async function startServer() {
   } catch (error) {
     if (error.code !== 'ENOENT') throw new Error('Unable to read server/.env. Check its permissions and format.');
   }
+  getJwtSecret();
   await connectDB();
   // Do not accept signups until the unique email index is ready.
   try {
