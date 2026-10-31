@@ -26,4 +26,4 @@ function clearSessionCookie(res) {
   res.clearCookie(COOKIE_NAME, cookieOptions());
 }
 
-module.exports = { getJwtSecret, setSessionCookie, clearSessionCookie };
+module.exports = { COOKIE_NAME, getJwtSecret, setSessionCookie, clearSessionCookie };
