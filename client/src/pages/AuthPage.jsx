@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MapPin, LogIn, UserPlus } from 'lucide-react';
+import { MapPin, LogIn, UserPlus, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, jsonRequest } from '../lib/api';
 
@@ -8,6 +8,7 @@ export default function AuthPage({ onLogin }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -25,6 +26,7 @@ export default function AuthPage({ onLogin }) {
       if (signup) {
         await api('/api/auth/signup', jsonRequest('POST', { name: name.trim(), email: email.trim(), password }));
         setSignup(false);
+        setShowPassword(false);
         setPassword('');
         setMessage('Account created. Log in to start saving notes.');
         toast.success('Account created.');
@@ -50,7 +52,15 @@ export default function AuthPage({ onLogin }) {
         <label htmlFor="auth-email">Email</label>
         <input id="auth-email" className="input w-full" type="email" autoComplete="email" maxLength={254} required value={email} onChange={e => setEmail(e.target.value)} disabled={busy} />
         <label htmlFor="auth-password">Password</label>
-        <input id="auth-password" className="input w-full" type="password" autoComplete={signup ? 'new-password' : 'current-password'} required value={password} onChange={e => setPassword(e.target.value)} disabled={busy} />
+        <div className="relative">
+          <input id="auth-password" className="input w-full pr-12" type={showPassword ? 'text' : 'password'} autoComplete={signup ? 'new-password' : 'current-password'} required value={password} onChange={e => setPassword(e.target.value)} disabled={busy} />
+          <button type="button" className="btn btn-ghost btn-sm btn-square absolute right-1 top-1/2 -translate-y-1/2 z-10"
+            aria-label={showPassword ? 'Hide password' : 'Show password'} aria-controls="auth-password"
+            title={showPassword ? 'Hide password' : 'Show password'} disabled={busy}
+            onClick={() => setShowPassword(visible => !visible)}>
+            {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+          </button>
+        </div>
         {signup && <p className="muted">At least 8 characters; maximum 72 UTF-8 bytes.</p>}
         <button className="btn btn-primary w-full mt-6" disabled={busy} type="submit">
           {busy ? <span className="loading loading-spinner loading-xs" /> : signup ? <UserPlus size={18} /> : <LogIn size={18} />}
@@ -59,7 +69,7 @@ export default function AuthPage({ onLogin }) {
       </form>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
-      <button className="btn btn-ghost mt-3" disabled={busy} onClick={() => { setSignup(!signup); setPassword(''); setError(''); setMessage(''); }}>
+      <button className="btn btn-ghost mt-3" disabled={busy} onClick={() => { setSignup(!signup); setPassword(''); setShowPassword(false); setError(''); setMessage(''); }}>
         {signup ? 'Already have an account? Log in' : 'New here? Create an account'}
       </button>
     </section>
