@@ -3,7 +3,7 @@ import LocationPicker from './LocationPicker';
 import toast from 'react-hot-toast';
 import { Plus, MapPin, Save } from 'lucide-react';
 
-export default function NoteForm({ userId, loading, onCreate, onRefresh }) {
+export default function NoteForm({ loading, onCreate, onRefresh }) {
   const [text, setText] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -38,7 +38,7 @@ export default function NoteForm({ userId, loading, onCreate, onRefresh }) {
     }
     setSaving(true);
     try {
-      await onCreate({ userId, text, locations });
+      await onCreate({ text, locations });
       setText('');
       setIncludeLocation(false);
       setLabel('');
