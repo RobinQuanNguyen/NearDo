@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useId } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import { Icon } from 'leaflet';
 import markerUrl from 'leaflet/dist/images/marker-icon.png';
@@ -36,6 +36,7 @@ function Selection({ latitude, longitude, onSelect, disabled }) {
 }
 
 export default function LocationPicker({ latitude, longitude, label, onSelect, disabled }) {
+  const searchId = useId();
   const [tileError, setTileError] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -81,8 +82,8 @@ export default function LocationPicker({ latitude, longitude, label, onSelect, d
 
   return (
     <div>
-      <label htmlFor="location-search"><Search size={16} className="inline mr-2" />Search a place or address</label>
-      <input className="input input-bordered w-full" id="location-search" type="search" autoComplete="off" value={query}
+      <label htmlFor={searchId}><Search size={16} className="inline mr-2" />Search a place or address</label>
+      <input className="input input-bordered w-full" id={searchId} type="search" autoComplete="off" value={query}
         disabled={disabled} placeholder="Enter at least 3 characters"
         onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }}
         onChange={event => { setQuery(event.target.value); setResults([]); }} />

@@ -15,6 +15,7 @@ export default function NoteList({ notes, position, monitoring, reminders, onDis
         onDismiss={() => onDismiss(note.id)}>
         <div className={`note-title ${note.completed ? 'line-through opacity-60' : ''}`}><NotebookPen size={18} className="inline mr-2 text-primary" />{note.text}</div>
         {note.completed && <span className="badge">Completed · reminders off</span>}
+        {!note.completed && reminders.some(item => item.noteId === note.id) && <p className="text-sm font-semibold" role="status">Reminder places: {note.locations?.filter(target => targetStatus(position, target)?.near).map(target => target.label || 'Target location').join(', ') || 'You have left the reminder area.'}</p>}
         {!note.locations?.length && <p className="muted">No reminder location</p>}
         {note.locations?.map((target, index) => {
           const status = targetStatus(position, target);

@@ -5,27 +5,33 @@ function validString(value) {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-async function create(req, res) {
-  const { text, locations = [] } = req.body || {};
-  if (!validString(text)) {
-    return res.status(400).json({ error: 'Note text must not be empty.' });
-  }
-  if (!Array.isArray(locations) || locations.length > 1) {
-    return res.status(400).json({ error: 'locations must be an array with at most one target location.' });
+function validateLocations(locations) {
+  if (!Array.isArray(locations)) {
+    throw new Error('locations must be an array.');
   }
   const targets = [];
   for (const location of locations) {
     if (!location || typeof location !== 'object' || Array.isArray(location)) {
-      return res.status(400).json({ error: 'Each location must be an object.' });
+      throw new Error('Each location must be an object.');
     }
     const { label = '', latitude, longitude, radiusMeters } = location;
     if (typeof label !== 'string' || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
         !Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
         !Number.isFinite(radiusMeters) || radiusMeters <= 0) {
-      return res.status(400).json({ error: 'Location needs a text label, latitude from -90 to 90, longitude from -180 to 180, and a positive radius in meters.' });
+      throw new Error('Location needs a text label, latitude from -90 to 90, longitude from -180 to 180, and a positive radius in meters.');
     }
     targets.push({ label: label.trim(), latitude, longitude, radiusMeters });
   }
+  return targets;
+}
+
+async function create(req, res) {
+  const { text, locations = [] } = req.body || {};
+  if (!validString(text)) {
+    return res.status(400).json({ error: 'Note text must not be empty.' });
+  }
+  let targets;
+  try { targets = validateLocations(locations); } catch (error) { return res.status(400).json({ error: error.message }); }
   const note = await Note.create({ userId: req.user._id, text: text.trim(), locations: targets });
   res.status(201).json(note);
 }
@@ -55,10 +61,13 @@ async function update(req, res) {
   }
   const body = req.body;
   if (!body || typeof body !== 'object' || Array.isArray(body) ||
-      !Object.keys(body).length || Object.keys(body).some(key => !['text', 'completed'].includes(key))) {
-    return res.status(400).json({ error: 'Provide text and/or completed only.' });
+      !Object.keys(body).length || Object.keys(body).some(key => !['text', 'completed', 'locations'].includes(key))) {
+    return res.status(400).json({ error: 'Provide text, completed and/or locations only.' });
   }
   const changes = {};
+  if (Object.hasOwn(body, 'locations')) {
+    try { changes.locations = validateLocations(body.locations); } catch (error) { return res.status(400).json({ error: error.message }); }
+  }
   if (Object.hasOwn(body, 'text')) {
     if (!validString(body.text)) return res.status(400).json({ error: 'Note text must not be empty.' });
     changes.text = body.text.trim();

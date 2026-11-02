@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Pencil, Trash2, Check, RotateCcw } from 'lucide-react';
+import LocationsEditor, { locationDrafts, serializeLocations } from './LocationsEditor';
 
 export default function NoteActions({ note, onUpdate, onDelete }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(note.text);
+  const [locations, setLocations] = useState([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -31,11 +33,14 @@ export default function NoteActions({ note, onUpdate, onDelete }) {
     {editing ? <form onSubmit={event => {
       event.preventDefault();
       if (!draft.trim()) { setError('Please enter a note.'); return; }
-      perform(() => onUpdate(note.id, { text: draft.trim() }), 'Note updated.');
+      let targets;
+      try { targets = serializeLocations(locations); } catch (failure) { setError(failure.message); return; }
+      perform(() => onUpdate(note.id, { text: draft.trim(), locations: targets }), 'Note updated.');
     }}>
       <label htmlFor={`edit-${note.id}`}>Edit note</label>
       <textarea id={`edit-${note.id}`} className="textarea textarea-bordered w-full" value={draft}
         onChange={event => setDraft(event.target.value)} disabled={busy} autoFocus required />
+      <LocationsEditor locations={locations} onChange={setLocations} disabled={busy} />
       <div className="button-row">
         <button className="btn btn-primary btn-sm" disabled={busy} type="submit">Save changes</button>
         <button className="btn btn-ghost btn-sm" disabled={busy} type="button" onClick={() => { setEditing(false); setError(''); }}>Cancel</button>
@@ -50,7 +55,7 @@ export default function NoteActions({ note, onUpdate, onDelete }) {
       <button className="btn btn-sm btn-outline" disabled={busy} onClick={() => perform(() => onUpdate(note.id, { completed: !note.completed }), note.completed ? 'Note reopened.' : 'Note completed.')}>
         {note.completed ? <RotateCcw size={16} /> : <Check size={16} />}{note.completed ? 'Reopen' : 'Complete'}
       </button>
-      <button className="btn btn-sm btn-ghost" disabled={busy} onClick={() => { setDraft(note.text); setEditing(true); setError(''); }}><Pencil size={16} />Edit</button>
+      <button className="btn btn-sm btn-ghost" disabled={busy} onClick={() => { setDraft(note.text); setLocations(locationDrafts(note.locations)); setEditing(true); setError(''); }}><Pencil size={16} />Edit</button>
       <button className="btn btn-sm btn-ghost text-error" disabled={busy} onClick={() => { setConfirmDelete(true); setError(''); }}><Trash2 size={16} />Delete</button>
     </div>}
     {busy && <p role="status"><span className="loading loading-spinner loading-xs mr-2" />Saving changes…</p>}

@@ -40,7 +40,7 @@ export default function LocationMonitoring({ notes, loading, loadError, onUpdate
     const added = result.entries.map(entry => ({ ...entry, id: ++nextId.current }));
     if (added.length) {
       setReminders(current => [...current, ...added]);
-      toast(added.length === 1 ? `Nearby: ${added[0].text}` : `${added.length} nearby reminders`, { id: 'nearby-reminders', icon: <MapPin size={20} className="text-primary shrink-0" /> });
+      toast(added.length === 1 ? `Nearby: ${added[0].text} — ${added[0].label}` : `${added.length} nearby reminders`, { id: 'nearby-reminders', icon: <MapPin size={20} className="text-primary shrink-0" /> });
     }
   }, [notes, position, monitoring]);
 

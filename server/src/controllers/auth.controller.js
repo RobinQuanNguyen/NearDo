@@ -40,14 +40,19 @@ async function login(req, res) {
   const invalid = () => res.status(401).json({ error: 'Invalid email or password.' });
   if (typeof email !== 'string' || !email.trim() || email.trim().length > 254 ||
       typeof password !== 'string' || !password || bcrypt.truncates(password)) return invalid();
+  let stage = 'account lookup';
   try {
     const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+passwordHash');
+    stage = 'password verification';
     if (!dummyHash && !user) dummyHash = bcrypt.hash(randomBytes(32).toString('hex'), 12);
     const matches = await bcrypt.compare(password, user ? user.passwordHash : await dummyHash);
     if (!user || !matches) return invalid();
+    stage = 'session cookie creation';
     setSessionCookie(res, user.id);
     return res.json({ user: { id: user.id, name: user.name, email: user.email } });
   } catch {
+    // Report only a fixed stage name, never credentials, tokens or database details.
+    console.error(`Login failed during ${stage}.`);
     return res.status(500).json({ error: 'Unable to log in. Please try again.' });
   }
 }
