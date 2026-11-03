@@ -2,6 +2,7 @@ import React from 'react';
 import { targetStatus } from '../utils/distance';
 import ReminderBanner from './ReminderBanner';
 import NoteActions from './NoteActions';
+import LocationPreview from './LocationPreview';
 import { MapPin, NotebookPen } from 'lucide-react';
 
 export default function NoteList({ notes, position, monitoring, reminders, onDismiss, loading, error, onUpdate, onDelete }) {
@@ -25,6 +26,7 @@ export default function NoteList({ notes, position, monitoring, reminders, onDis
             {status ? <span className={`badge ${status.near ? 'near' : ''}`}>
               {Math.round(status.distance)} m · {status.near ? 'Near' : 'Far'}
             </span> : <span className="muted">{monitoring ? 'Waiting for location…' : 'Start monitoring to see distance'}</span>}
+            <LocationPreview target={target} />
           </div>;
         })}
         <NoteActions note={note} onUpdate={onUpdate} onDelete={onDelete} />
