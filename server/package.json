@@ -5,7 +5,8 @@
   "description": "Minimal backend for NearDo",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "test": "node --test src/controllers/*.test.js src/middleware/*.test.js"
   },
   "engines": {
     "node": ">=22"
