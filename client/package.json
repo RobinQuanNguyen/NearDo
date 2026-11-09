@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test src/lib/*.test.js src/utils/*.test.js",
-    "test:gps": "node --test tests/geolocation.mjs"
+    "test:gps": "node --test tests/geolocation.mjs",
+    "test:ui": "node --test tests/*.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

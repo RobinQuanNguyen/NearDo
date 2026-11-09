@@ -5,11 +5,11 @@ import NoteActions from './NoteActions';
 import LocationPreview from './LocationPreview';
 import { MapPin, NotebookPen } from 'lucide-react';
 
-export default function NoteList({ notes, position, monitoring, reminders, onDismiss, loading, error, onUpdate, onDelete }) {
+export default function NoteList({ notes, position, monitoring, reminders, onDismiss, loading, error, onRetry, onUpdate, onDelete }) {
   return <section aria-labelledby="notes-heading">
     <div className="section-heading"><h2 id="notes-heading">Your notes</h2><span className="badge">{notes.length}</span></div>
     {loading && <p role="status"><span className="loading loading-spinner loading-sm mr-2" />Loading notes…</p>}
-    {error && <p role="alert">{error}</p>}
+    {error && <div><p role="alert">{error}</p><button className="btn btn-outline" disabled={loading} onClick={onRetry}>{loading ? 'Retrying…' : 'Retry loading notes'}</button></div>}
     {!loading && !error && notes.length === 0 && <p className="empty-state">No notes yet. Save your first note using the form.</p>}
     <ul className="note-list">{notes.map(note => <li className="note-card card bg-base-100 transition-shadow duration-200 hover:shadow-md" key={note.id}>
       <ReminderBanner active={!note.completed && reminders.some(item => item.noteId === note.id)}

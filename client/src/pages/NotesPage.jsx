@@ -36,19 +36,22 @@ export default function NotesPage({ user, onLogout, onExpired }) {
   }
 
   async function refreshNotes() {
+    setLoading(true);
     try {
       setNotes(await requestNotes());
       setError('');
     } catch (error) {
       if (!active.current || error.status === 401) throw error;
-      setError('Could not load notes. Check the backend connection and refresh the page.');
+      setError('Could not load notes. Check your connection, then retry.');
       toast.error('Could not load notes. Check the backend connection.', { id: 'notes-load' });
       throw error;
+    } finally {
+      if (active.current) setLoading(false);
     }
   }
 
   useEffect(() => {
-    refreshNotes().catch(() => {}).finally(() => setLoading(false));
+    refreshNotes().catch(() => {});
   }, []);
 
   return <main className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
@@ -70,7 +73,8 @@ export default function NotesPage({ user, onLogout, onExpired }) {
           <LocationStatus />
         </details>
       </div>
-      <LocationMonitoring notes={notes} loading={loading} loadError={error} onUpdate={updateNote} onDelete={deleteNote} />
+      <LocationMonitoring notes={notes} loading={loading} loadError={error}
+        onRetry={() => refreshNotes().catch(() => {})} onUpdate={updateNote} onDelete={deleteNote} />
     </div>
   </main>;
 }

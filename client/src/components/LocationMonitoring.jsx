@@ -6,7 +6,7 @@ import NoteList from './NoteList';
 import toast from 'react-hot-toast';
 import { Radio, Play, Square, MapPin } from 'lucide-react';
 
-export default function LocationMonitoring({ notes, loading, loadError, onUpdate, onDelete }) {
+export default function LocationMonitoring({ notes, loading, loadError, onRetry, onUpdate, onDelete }) {
   const { position, monitoring, error, start, stop } = useGeolocation();
   const notifications = useNotifications();
   const previousInside = useRef(new Set());
@@ -85,7 +85,7 @@ export default function LocationMonitoring({ notes, loading, loadError, onUpdate
         await onDelete(id);
         setReminders(current => current.filter(item => item.noteId !== id));
       }}
-      loading={loading} error={loadError}
+      loading={loading} error={loadError} onRetry={onRetry}
       onDismiss={noteId => setReminders(current => current.filter(item => item.noteId !== noteId))} />
   </div>;
 }
