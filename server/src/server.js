@@ -35,7 +35,7 @@ async function startServer() {
   } catch {
     throw new Error('Unable to initialize the user collection and email index. Check database permissions and existing email duplicates.');
   }
-  const server = app.listen(process.env.PORT || 3000, (error) => {
+  const server = app.listen(process.env.PORT || 3000, process.env.HOST || undefined, (error) => {
     if (error) return; // Express also calls this callback when listening fails.
     console.log(`Server running at http://localhost:${server.address().port}`);
   });
