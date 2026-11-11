@@ -7,3 +7,4 @@ client/dist/
 /docs/
 README.md
 *.test.js
+client/tests/

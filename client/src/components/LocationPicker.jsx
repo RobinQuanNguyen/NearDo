@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useId } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import { Icon } from 'leaflet';
 import markerUrl from 'leaflet/dist/images/marker-icon.png';
@@ -35,7 +35,8 @@ function Selection({ latitude, longitude, onSelect, disabled }) {
   );
 }
 
-export default function LocationPicker({ latitude, longitude, label, onSelect, disabled }) {
+export default function LocationPicker({ latitude, longitude, label, onSelect, disabled, readOnly = false }) {
+  const searchId = useId();
   const [tileError, setTileError] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -48,7 +49,7 @@ export default function LocationPicker({ latitude, longitude, label, onSelect, d
     setResults([]);
     setSearchError('');
     setSearchStatus('');
-    if (disabled || query.replace(/\s/g, '').length < 3) return;
+    if (readOnly || disabled || query.replace(/\s/g, '').length < 3) return;
     setSearchStatus('Waiting to search…');
     const timer = setTimeout(async () => {
       setSearchStatus('Searching…');
@@ -65,7 +66,7 @@ export default function LocationPicker({ latitude, longitude, label, onSelect, d
       }
     }, 400);
     return () => { current = false; clearTimeout(timer); controller.abort(); };
-  }, [query, disabled]);
+  }, [query, disabled, readOnly]);
 
   function selectTarget(target) {
     setQuery('');
@@ -81,8 +82,9 @@ export default function LocationPicker({ latitude, longitude, label, onSelect, d
 
   return (
     <div>
-      <label htmlFor="location-search"><Search size={16} className="inline mr-2" />Search a place or address</label>
-      <input className="input input-bordered w-full" id="location-search" type="search" autoComplete="off" value={query}
+      {!readOnly && <>
+      <label htmlFor={searchId}><Search size={16} className="inline mr-2" />Search a place or address</label>
+      <input className="input input-bordered w-full" id={searchId} type="search" autoComplete="off" value={query}
         disabled={disabled} placeholder="Enter at least 3 characters"
         onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }}
         onChange={event => { setQuery(event.target.value); setResults([]); }} />
@@ -97,21 +99,23 @@ export default function LocationPicker({ latitude, longitude, label, onSelect, d
       </ul>}
       <small>Address search by <a href="https://www.geoapify.com/">Geoapify</a>.</small>
       <p>Click the map to choose one target. Click elsewhere to move the pin.</p>
+      </>}
+      {readOnly && <p className="muted">Saved location preview. Use Edit to change this destination.</p>}
       <MapContainer className="location-map" center={[20, 0]} zoom={2}
         scrollWheelZoom={false} attributionControl={true}>
         <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           maxZoom={19} eventHandlers={{ tileerror: () => setTileError(true) }} />
         <Selection latitude={hasPin ? lat : null} longitude={hasPin ? lon : null}
-          onSelect={selectTarget} disabled={disabled} />
+          onSelect={selectTarget} disabled={disabled || readOnly} />
       </MapContainer>
-      {tileError && <p role="alert">Some map tiles could not load. Check your connection; GPS and manual coordinates remain available.</p>}
+      {tileError && <p role="alert">Some map tiles could not load. Check your connection and try again.</p>}
       <p role="status">{hasPin
         ? `${label || 'Pinned location'}: ${lat.toFixed(6)}, ${lon.toFixed(6)}`
         : 'No target selected yet.'}</p>
-      <LocationStatus targetOnly disabled={disabled} onUseAsTarget={coords => selectTarget({
+      {!readOnly && <LocationStatus targetOnly disabled={disabled} onUseAsTarget={coords => selectTarget({
         latitude: coords.latitude, longitude: coords.longitude, label: 'Current location',
-      })} />
+      })} />}
     </div>
   );
 }

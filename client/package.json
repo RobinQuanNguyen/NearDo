@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "test": "node --test src/lib/*.test.js src/utils/*.test.js",
+    "test:gps": "node --test tests/geolocation.mjs",
+    "test:ui": "node --test tests/*.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
@@ -18,6 +21,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "4.3.3",
     "daisyui": "5.7.50",
+    "playwright-core": "^1.65.0",
     "tailwindcss": "4.3.3",
     "vite": "^6.0.0"
   }

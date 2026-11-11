@@ -5,13 +5,16 @@ export function evaluateEntries(notes, position, previousInside = new Set()) {
   const entries = [];
   for (const note of notes) {
     if (note.completed || !Array.isArray(note.locations)) continue;
-    note.locations.forEach((target, index) => {
-      const key = JSON.stringify([note.id, index, target?.latitude, target?.longitude, target?.radiusMeters]);
+    const matches = [];
+    note.locations.forEach(target => {
       const status = targetStatus(position, target);
       if (!status?.near) return;
-      inside.add(key);
-      if (!previousInside.has(key)) entries.push({ key, noteId: note.id, text: note.text, label: target.label || 'Target location' });
+      matches.push(target.label || 'Target location');
     });
+    if (matches.length) {
+      inside.add(note.id);
+      if (!previousInside.has(note.id)) entries.push({ key: note.id, noteId: note.id, text: note.text, label: [...new Set(matches)].join(', ') });
+    }
   }
   return { inside, entries };
 }

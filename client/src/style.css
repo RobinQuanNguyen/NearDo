@@ -48,5 +48,14 @@
   .location-map img { max-width: none; }
   details[open] > summary { @apply mb-3; }
 }
-@media (max-width: 420px) { .location-map { height: 260px; } .button-row .btn { flex: 1 1 auto; } }
+.btn { min-height: 44px; height: auto; white-space: normal; padding-block: 8px; }
+.btn-square { min-width: 44px; }
+.input, .textarea { font-size: 16px; }
+.location-map .leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; }
+@media (max-width: 420px) {
+  .location-map { height: 260px; }
+  .button-row .btn { flex: 1 1 auto; }
+  .panel, .note-card > div { padding: 16px; }
+  .navbar > div { margin-left: 0; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

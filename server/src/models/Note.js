@@ -8,7 +8,7 @@ const locationSchema = new mongoose.Schema({
 }, { _id: false });
 
 const noteSchema = new mongoose.Schema({
-  userId: { type: String, required: true, trim: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   text: { type: String, required: true, trim: true },
   completed: { type: Boolean, default: false },
   locations: { type: [locationSchema], default: [] },
