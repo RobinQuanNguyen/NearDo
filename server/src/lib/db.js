@@ -1,7 +1,10 @@
 const mongoose = require('mongoose');
 
 async function connectDB() {
-  const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  if (process.env.MONGO_URI && process.env.MONGODB_URI && process.env.MONGO_URI !== process.env.MONGODB_URI) {
+    throw new Error('Conflicting MongoDB URI settings. Keep only MONGODB_URI.');
+  }
+  const uri = process.env.MONGODB_URI || process.env.MONGO_URI;
   if (!uri || !uri.trim()) {
     throw new Error('Set MONGODB_URI (or MONGO_URI) in server/.env before starting the backend.');
   }
