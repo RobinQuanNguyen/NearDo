@@ -6,7 +6,7 @@ import NoteList from './NoteList';
 import toast from 'react-hot-toast';
 import { Radio, Play, Square, MapPin } from 'lucide-react';
 
-export default function LocationMonitoring({ notes, loading, loadError, onRetry, onUpdate, onDelete }) {
+export default function LocationMonitoring({ notes, loading, loadError, onRetry, onUpdate, onDelete, selectedNote }) {
   const { position, monitoring, error, start, stop } = useGeolocation();
   const notifications = useNotifications();
   const previousInside = useRef(new Set());
@@ -88,7 +88,7 @@ export default function LocationMonitoring({ notes, loading, loadError, onRetry,
     <p>Starting inside a target radius gives one reminder. Leaving and returning can trigger another.
       Starting a new monitoring session resets entry detection.</p>
   </section>
-    <NoteList notes={notes} position={position} monitoring={monitoring} reminders={reminders}
+    <NoteList notes={notes} position={position} monitoring={monitoring} reminders={reminders} selectedNote={selectedNote}
       onUpdate={async (id, changes) => {
         await onUpdate(id, changes);
         if (changes.completed) setReminders(current => current.filter(item => item.noteId !== id));
