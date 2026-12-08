@@ -3,10 +3,15 @@ export function notificationsSupported() {
     'Notification' in window && 'serviceWorker' in navigator;
 }
 
+export function notificationPermission() {
+  return notificationsSupported() ? Notification.permission : 'unsupported';
+}
+
 export async function enableNotifications() {
   if (!notificationsSupported()) throw new Error('System notifications are unavailable here. Use HTTPS or localhost in a supported browser.');
   // Call before any other await to preserve the button's user gesture.
-  const permission = await Notification.requestPermission();
+  const permission = Notification.permission === 'default'
+    ? await Notification.requestPermission() : Notification.permission;
   if (permission !== 'granted') throw new Error(permission === 'denied'
     ? 'Notifications are blocked. You can allow them in browser site settings.'
     : 'Notification permission was not granted. You can try again.');
@@ -34,10 +39,21 @@ export async function enableNotifications() {
 }
 
 export async function showReminderNotification(registration, entries, tag) {
-  if (!entries.length || !registration || Notification.permission !== 'granted') return false;
-  await registration.showNotification('NearDo nearby reminder', {
-    body: entries.length === 1 ? `${entries[0].text} — ${entries[0].label}` : `${entries.length} notes have nearby reminder locations. Open NearDo to review them.`,
-    tag,
+  if (!entries.length || !registration || notificationPermission() !== 'granted') return false;
+  await Promise.all(entries.map(entry => registration.showNotification(
+    entry.label ? `You're near ${entry.label}!` : 'NearDo nearby reminder', {
+      body: `Reminder: ${entry.text || 'Review your saved note'}`,
+      tag: `${tag}-${entry.noteId || entry.key || 'note'}`,
+      renotify: true,
+    },
+  )));
+  return true;
+}
+
+export async function showTestNotification(registration, tag) {
+  if (!registration || notificationPermission() !== 'granted') return false;
+  await registration.showNotification('NearDo test notification', {
+    body: 'Test notification only. No location arrival was detected.', tag,
   });
   return true;
 }
