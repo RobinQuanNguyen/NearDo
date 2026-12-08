@@ -11,3 +11,4 @@ client/tests/
 scripts/smoke-docker.cjs
 scripts/test-docker.ps1
 scripts/preflight-docker-azure.ps1
+/report/
