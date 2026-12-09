@@ -1,19 +1,11 @@
 import React, { useEffect, useState, useId } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
-import { Icon } from 'leaflet';
-import markerUrl from 'leaflet/dist/images/marker-icon.png';
-import markerRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
-import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
+import { pinIcon } from '../lib/mapIcon';
 import 'leaflet/dist/leaflet.css';
 import LocationStatus from './LocationStatus';
 import { searchLocations } from '../lib/locationSearch';
 import toast from 'react-hot-toast';
 import { Search, MapPin } from 'lucide-react';
-
-const pinIcon = new Icon({
-  iconUrl: markerUrl, iconRetinaUrl: markerRetinaUrl, shadowUrl,
-  iconSize: [25, 41], iconAnchor: [12, 41], shadowSize: [41, 41],
-});
 
 function Selection({ latitude, longitude, onSelect, disabled }) {
   const map = useMap();

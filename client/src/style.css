@@ -59,3 +59,4 @@
   .navbar > div { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+.location-map.notes-overview-map { height: clamp(360px, 65vh, 640px); }

@@ -1,7 +1,9 @@
 export async function api(path, options = {}) {
   let response;
   try {
-    response = await fetch(path, { ...options, credentials: 'include' });
+    const headers = new Headers(options.headers);
+    headers.set('X-NearDo-Request', '1');
+    response = await fetch(path, { ...options, headers, credentials: 'include' });
   } catch {
     throw new Error('Cannot reach the server. Check your connection and try again.');
   }
